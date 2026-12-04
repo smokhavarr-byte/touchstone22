@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Touchstone 2 Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f3f6ff; --card: #ffffff; --ink: #1f2a44; --muted: #5a6485; --line: #d5ddf5;
+  --coral: #f0545b; --coralT: #ffe3e4; --teal: #0e8f86; --tealT: #d6f3f0; --violet: #6c4cf0; --violetT: #e9e3ff;
+  --sky: #2f74e0; --skyT: #ddebff; --yellow: #ffc93c; --yellowT: #fff1c7; --good: #12936a; --goodT: #d3f4e6; --bad: #d63b44; --badT: #ffdcdf;
+  color-scheme: light;
+  box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141a2e; --card: #1f2744; --ink: #eef1ff; --muted: #a9b3d6; --line: #34406a;
+    --coralT: #4a2530; --tealT: #17403f; --violetT: #302a5e; --skyT: #1d3358; --yellowT: #4a3d14; --goodT: #134436; --badT: #4d2229;
+    --coral: #ff7a80; --teal: #3fd0c4; --violet: #a591ff; --sky: #6aa6ff; --good: #4fd9a6; --bad: #ff7d85; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141a2e; --card: #1f2744; --ink: #eef1ff; --muted: #a9b3d6; --line: #34406a;
+  --coralT: #4a2530; --tealT: #17403f; --violetT: #302a5e; --skyT: #1d3358; --yellowT: #4a3d14; --goodT: #134436; --badT: #4d2229;
+  --coral: #ff7a80; --teal: #3fd0c4; --violet: #a591ff; --sky: #6aa6ff; --good: #4fd9a6; --bad: #ff7d85; color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 10; }
+#app { max-width: 880px; margin: 0 auto; padding: 16px 16px 48px; }
+h1 { font-size: clamp(28px, 6vw, 42px); margin: 8px 0 4px; font-weight: 900; line-height: 1.1; }
+h2 { font-size: 22px; margin: 0 0 8px; font-weight: 900; }
+p.sub { color: var(--muted); margin: 0 0 16px; font-size: 17px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+.btn { background: var(--violet); color: #fff; padding: 12px 20px; border-radius: 14px; font-weight: 800; font-size: 17px; }
+.btn.alt { background: var(--card); color: var(--ink); border: 2px solid var(--line); }
+.btn.good { background: var(--good); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn:focus-visible, .opt:focus-visible, .m:focus-visible, .lbtn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.stars { color: #e0a100; letter-spacing: 2px; font-size: 20px; white-space: nowrap; }
+.stars .off { color: var(--line); }
+.hero { background: linear-gradient(135deg, var(--violet), var(--coral)); color: #fff; border-radius: 24px; padding: 22px 22px 18px; margin: 8px 0 18px; }
+.hero h1 { margin: 0 0 4px; }
+.hero p { margin: 0; font-size: 18px; opacity: .95; }
+.units { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.unit { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 2px 10px rgba(30,40,80,.10); }
+.unit h3 { margin: 0 0 2px; font-size: 20px; font-weight: 900; }
+.unit .no { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--violet); color: #fff; font-weight: 900; margin-right: 8px; }
+.unit.locked { opacity: .6; }
+.lessons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.lbtn { text-align: left; padding: 10px 12px; border-radius: 14px; font-weight: 800; font-size: 15px; line-height: 1.2; }
+.lbtn small { display: block; font-weight: 700; opacity: .8; margin-top: 2px; }
+.cA { background: var(--tealT); } .cB { background: var(--coralT); } .cC { background: var(--violetT); } .cD { background: var(--skyT); }
+.final { margin-top: 18px; background: var(--yellowT); border-radius: 20px; padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.final b { font-size: 20px; }
+.acts { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 12px; }
+.act { border-radius: 20px; padding: 18px; text-align: left; display: block; width: 100%; box-shadow: 0 2px 10px rgba(30,40,80,.10); }
+.act .ic { font-size: 34px; display: block; margin-bottom: 6px; }
+.act b { font-size: 20px; display: block; margin-bottom: 2px; }
+.act span.d { color: var(--muted); font-size: 15px; display: block; margin-bottom: 8px; }
+.card { background: var(--card); border-radius: 20px; padding: 18px; box-shadow: 0 2px 10px rgba(30,40,80,.10); }
+.prog { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; margin: 8px 0 16px; }
+.prog > i { display: block; height: 100%; background: var(--teal); border-radius: 6px; transition: width .3s; }
+.q { font-size: clamp(20px, 4.6vw, 26px); font-weight: 800; line-height: 1.3; margin: 4px 0 16px; }
+.opts { display: grid; gap: 10px; }
+.opt { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; text-align: left; font-size: 18px; font-weight: 700; }
+.opt:hover:not(:disabled) { border-color: var(--violet); }
+.opt.ok { background: var(--goodT); border-color: var(--good); }
+.opt.no { background: var(--badT); border-color: var(--bad); }
+.fb { min-height: 28px; font-weight: 800; margin: 12px 0 0; font-size: 18px; }
+.mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.mcol { display: grid; gap: 10px; align-content: start; }
+.m { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 12px; font-size: 16px; font-weight: 700; text-align: left; line-height: 1.25; min-height: 56px; }
+.m.sel { border-color: var(--violet); background: var(--violetT); }
+.m.done { background: var(--goodT); border-color: var(--good); cursor: default; }
+.m.shake { animation: shake .35s; border-color: var(--bad); background: var(--badT); }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.listen { text-align: center; padding: 10px 0 4px; }
+.play { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, var(--violet), var(--sky)); color: #fff; font-size: 48px; box-shadow: 0 6px 18px rgba(80,70,220,.35); }
+.play.on { animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+.row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+.chip { border-radius: 999px; padding: 8px 14px; background: var(--yellowT); font-weight: 800; }
+.res { text-align: center; padding: 24px 12px; }
+.res .big { font-size: 64px; font-weight: 900; line-height: 1; margin: 8px 0; }
+.res .stars { font-size: 44px; }
+.note { color: var(--muted); font-size: 15px; margin-top: 10px; }
+.link { background: none; color: var(--muted); text-decoration: underline; font-size: 14px; padding: 6px; }
+@media (max-width: 480px) { .lessons { grid-template-columns: 1fr; } .m { font-size: 15px; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* =========================== CONTENT ===========================
+   mcq: [question, correct answer, [3 wrong answers]]
+   match: [left, right]
+   story: text + 4 questions [question, correct, [3 wrong]]
+================================================================= */
+const UNITS = [
+{ no: 1, name: "Making friends", lessons: [
+ { id: "1A", L: "A", title: "Getting to know you",
+   match: [["What does your name mean?", "It means “strong.”"], ["Are you named after someone?", "Yes, I’m named after my grandfather."], ["Do you often make friends online?", "Yes, I do. I chat a lot."], ["How do you get to work?", "I take the bus."], ["Are you a full-time student?", "No, I’m part-time."], ["Where are your parents from?", "They’re from Lima."]],
+   mcq: [["___ you from a big family?", "Are", ["Do", "Does", "Is"]], ["___ your sister live here?", "Does", ["Do", "Is", "Are"]], ["Where ___ your parents from?", "are", ["do", "does", "is"]], ["What ___ your brother do?", "does", ["do", "is", "are"]], ["___ you have any brothers or sisters?", "Do", ["Does", "Are", "Is"]], ["“Does he go to college?” “Yes, he ___.”", "does", ["do", "is", "goes"]], ["“Is it Leo?” “Yes, it ___.”", "is", ["does", "are", "am"]], ["“Are you and your friends full-time students?” “No, we ___.”", "aren’t", ["don’t", "isn’t", "doesn’t"]]],
+   story: { title: "Meet Ana", text: "Ana is a student. She is from Peru. She lives with her parents and her brother. Her brother’s name is Leo. Leo works at a bank. Ana likes music. She plays the guitar every day.",
+     qs: [["Where is Ana from?", "Peru", ["Spain", "Mexico", "Chile"]], ["Who does Ana live with?", "Her parents and her brother", ["Her friends", "Her sister", "Nobody"]], ["What does Leo do?", "He works at a bank.", ["He is a student.", "He plays the guitar.", "He teaches music."]], ["What does Ana play?", "The guitar", ["The piano", "The drums", "The violin"]]] } },
+ { id: "1B", L: "B", title: "Things in common",
+   match: [["I love pizza.", "I do too."], ["I don’t like fish.", "I don’t either."], ["I’m a football fan.", "I am too."], ["I can’t swim.", "I can’t either."], ["I’m not tired.", "I’m not either."], ["I can cook.", "I can too."]],
+   mcq: [["“I love shopping.” “Oh, I do ___.”", "too", ["either", "neither", "not"]], ["“I don’t like animals.” “I don’t ___.”", "either", ["too", "also", "neither"]], ["“I’m a football fan.” “I am ___.”", "too", ["either", "neither", "so"]], ["“I can’t have a pet.” “I can’t ___.”", "either", ["too", "also", "so"]], ["“I watch a lot of TV.” “I ___ too.”", "do", ["am", "can", "does"]], ["“I’m not a morning person.” “I’m not ___.”", "either", ["too", "so", "yes"]], ["“I can eat chocolate all day.” “I can ___.”", "too", ["either", "neither", "not"]], ["“I don’t have a pet.” “Me ___.”", "neither", ["too", "also", "so"]]],
+   story: { title: "Two friends", text: "Tom and Sam are friends. They both love pizza. They both play football on Saturdays. Tom does not like cold weather. Sam does not like cold weather either. They stay home on cold days and watch TV.",
+     qs: [["What do Tom and Sam love?", "Pizza", ["Fish", "Cake", "Rice"]], ["When do they play football?", "On Saturdays", ["On Mondays", "Every day", "On Sundays"]], ["Who does not like cold weather?", "Both of them", ["Only Tom", "Only Sam", "Nobody"]], ["What do they do on cold days?", "They watch TV at home.", ["They play football.", "They go shopping.", "They go hiking."]]] } },
+ { id: "1C", L: "C", title: "It’s cold tonight",
+   match: [["It’s really chilly in here.", "It’s the air conditioning."], ["Is this your first class here?", "Yes, it is. I’m a little nervous."], ["So, you’re a full-time student?", "Um, part-time, actually."], ["Do you drive to class?", "Actually, I take the subway."], ["I like your sweater.", "Thanks. It’s from a vintage store."], ["Are you from around here?", "No, I’m from a small town."]],
+   mcq: [["Which sentence is a good conversation starter?", "Great music, huh?", ["How old are you?", "What is your salary?", "Are you sick?"]], ["“So, you’re American?” “Well, ___, I’m from Canada.”", "actually", ["usually", "often", "never"]], ["“Do you come here a lot?” “Yeah, I do, ___.”", "actually", ["too", "either", "always"]], ["“It’s cold tonight.” “But ___, I kind of like cold weather.”", "actually", ["also", "either", "never"]], ["“Is it your first class here?” “Yes. I’m a little ___.”", "nervous", ["expensive", "windy", "hungry"]], ["“The desserts look good.” This is a comment about…", "things around you", ["your salary", "your health", "your problems"]], ["“Do you like this neighborhood?” “Yeah, I do, ___. It has some great stores.”", "actually", ["either", "always", "never"]], ["“Hi there. It’s ___, huh?”", "windy", ["angry", "married", "nervous"]]],
+   story: { title: "At the party", text: "Eve is at a party. She does not know many people. She sees a man near the music. His name is Chris. “It is cold tonight,” says Eve. “Yes, but I like cold weather,” says Chris. They talk about the music. Eve likes hip-hop, and Chris likes hip-hop too. Now they are friends.",
+     qs: [["Where is Eve?", "At a party", ["At school", "At work", "In a park"]], ["Who does she talk to?", "A man called Chris", ["Her brother", "Her teacher", "Her sister"]], ["What does Chris like?", "Cold weather", ["Hot weather", "Rainy days", "Cold coffee"]], ["What music do they like?", "Hip-hop", ["Jazz", "Classical music", "Country music"]]] } },
+ { id: "1D", L: "D", title: "Small talk",
+   match: [["Introduce yourself", "Hi, I’m Frank. Nice to meet you."], ["Comment on your surroundings", "The desserts look really good."], ["Ask questions", "What kind of work do you do?"], ["Listen actively", "Wow! That sounds amazing!"], ["Tell a story", "Last weekend I got lost on my bike…"], ["Follow up", "Great meeting you. Here’s my card."]],
+   mcq: [["When you meet someone, you should ___ hands.", "shake", ["make", "take", "hold"]], ["Ask questions to find things in ___.", "common", ["place", "time", "home"]], ["Do not ask a stranger about their ___.", "salary", ["name", "hobbies", "weather"]], ["Listen actively. Say, “Oh, ___?”", "really", ["never", "always", "either"]], ["Tell a short, interesting or ___ story.", "funny", ["angry", "heavy", "cold"]], ["After you meet someone, send a quick ___ or text.", "email", ["bread", "jacket", "cake"]], ["Which sentence is correct?", "How are you?", ["how are you.", "How are you", "how are you?"]], ["Do not rush. Take your ___.", "time", ["watch", "card", "hand"]]],
+   story: { title: "Small talk tips", text: "Mia is new at school. She is shy. Her friend Pablo gives her three tips. One: say hello and smile. Two: ask a question, for example, “What do you do on weekends?” Three: listen and say, “Oh, really?” Mia tries the tips on Monday. She has a nice talk with a girl called Sara.",
+     qs: [["Who is shy?", "Mia", ["Pablo", "Sara", "The teacher"]], ["How many tips does Pablo give?", "Three", ["Two", "Four", "Five"]], ["What is a good question?", "What do you do on weekends?", ["How much money do you have?", "Are you sick?", "What is your problem?"]], ["Who does Mia talk to?", "A girl called Sara", ["Her teacher", "Pablo", "A boy called Leo"]]] } }
+]},
+{ no: 2, name: "Interests", lessons: [
+ { id: "2A", L: "A", title: "Leisure time",
+   match: [["hobby", "something you do for fun"], ["leisure time", "free time"], ["play by ear", "play without reading music"], ["work out", "exercise at a gym"], ["skill", "something you can do well"], ["novel", "a long book with a story"]],
+   mcq: [["I enjoy ___.", "swimming", ["swim", "to swim", "swam"]], ["I’d like ___ the guitar.", "to learn", ["learning", "learn", "learns"]], ["I’m good at ___ people.", "drawing", ["draw", "to draw", "draws"]], ["I can ___ the piano.", "play", ["plays", "to play", "playing"]], ["She is interested in ___ a gym class.", "joining", ["join", "to join", "joins"]], ["I’m not interested ___ skiing.", "in", ["at", "of", "on"]], ["He can’t ___ at all.", "sing", ["sings", "singing", "to sing"]], ["“Do you enjoy ___?” “Yes, I love it!”", "cooking", ["cook", "to cook", "cooks"]]],
+   story: { title: "Brad’s free time", text: "Brad is a new reporter. He likes writing. He writes every evening. He plays the saxophone and the piano, but he cannot sing. He is good at drawing too. On weekends he likes to watch sports on TV. One day he wants to write a book.",
+     qs: [["What does Brad do every evening?", "He writes.", ["He sings.", "He swims.", "He cooks."]], ["What can’t Brad do?", "Sing", ["Draw", "Write", "Play the piano"]], ["What does he watch on weekends?", "Sports", ["Cartoons", "The news", "Talk shows"]], ["What does he want to write one day?", "A book", ["A song", "A letter", "A blog"]]] } },
+ { id: "2B", L: "B", title: "Music",
+   match: [["classical music", "orchestras and pianos"], ["hip-hop and rap", "words said to a strong beat"], ["country music", "songs about farms and small towns"], ["jazz", "saxophones and trumpets"], ["folk music", "traditional songs with a guitar"], ["pop music", "popular songs on the radio"]],
+   mcq: [["“Do you know Adele?” “Yes, I like ___.”", "her", ["she", "him", "them"]], ["“My friends play in a band.” “Do you like ___?”", "them", ["they", "him", "it"]], ["I love this song. Everybody ___ it.", "likes", ["like", "liking", "to like"]], ["Nobody ___ to rap in my house.", "listens", ["listen", "listening", "to listen"]], ["Come and listen to ___! We play at eight.", "us", ["we", "he", "I"]], ["Violins and pianos are in ___ music.", "classical", ["country", "rap", "Latin"]], ["Which music often has cowboy songs?", "country", ["classical", "hip-hop", "jazz"]], ["“He is a great singer.” “I like ___.”", "him", ["he", "her", "they"]]],
+   story: { title: "The new band", text: "Lori sings in a band. Her friend Alex plays the guitar. Tonight they play in a small club. Many people come. Everybody likes Lori’s voice. Carla is at the club. She says, “The singer is great!” Alex says, “Thank you. She is my friend.” Carla smiles.",
+     qs: [["Who sings in the band?", "Lori", ["Carla", "Alex", "Sara"]], ["What does Alex play?", "The guitar", ["The piano", "The drums", "The saxophone"]], ["Where do they play tonight?", "In a small club", ["At a school", "In a park", "At a party"]], ["What does Carla say?", "The singer is great!", ["The music is too loud.", "The band is bad.", "I don’t like rock."]]] } },
+ { id: "2C", L: "C", title: "I’m not really into it",
+   match: [["Are you into photography?", "Well, no. I just take photos of my friends."], ["Do you do any martial arts?", "No, but my sister does."], ["Can you swim?", "Not really. But I like to go to the pool."], ["Do you like board games?", "No, I enjoy puzzles, though."], ["Are you interested in sports?", "Not really. But I watch the Olympics."], ["Do you read a lot?", "No. I look at magazines sometimes."]],
+   mcq: [["“Are you into photography?” Which answer is polite?", "Not really. But I take some photos.", ["No.", "Never!", "I hate it."]], ["I ___ really like cold weather.", "don’t", ["do", "am", "can"]], ["I’d ___ like to take a look.", "really", ["never", "either", "soon"]], ["“Do you read a lot?” “___ really. I look at magazines sometimes.”", "Not", ["No", "Never", "Don’t"]], ["“Are you good at fixing things?” “No, I’m not really good with my ___.”", "hands", ["feet", "eyes", "ears"]], ["“Do you collect anything?” “Not really, but my sister ___ teddy bears.”", "collects", ["collect", "collecting", "to collect"]], ["“Do you play board games?” Which answer is more polite?", "No, but I like puzzles.", ["No.", "Never.", "No!"]], ["Fixing up motorcycles is a ___.", "hobby", ["country", "sweater", "salary"]]],
+   story: { title: "Sarah and Greg", text: "Sarah and Greg talk at work. Greg asks, “Do you cook a lot?” Sarah says, “Not really. I cook every day, but I am not really into it.” Sarah likes photography. She has a blog and posts her photos. Greg wants to see them. Sarah says, “I can send you the link.”",
+     qs: [["Who likes photography?", "Sarah", ["Greg", "Lori", "Brad"]], ["What does Sarah have?", "A blog", ["A guitar", "A bike", "A dog"]], ["What does Greg want to do?", "See her photos", ["Cook dinner", "Play music", "Go hiking"]], ["What does Sarah send to Greg?", "The link to her blog", ["A recipe", "A song", "A book"]]] } },
+ { id: "2D", L: "D", title: "Hobbies online",
+   match: [["pottery", "making cups and bowls from clay"], ["knitting", "making clothes with wool"], ["flea market", "a market with used things"], ["greeting card", "a card for a birthday"], ["post", "put a message online"], ["tent", "a home made of cloth for camping"]],
+   mcq: [["I’m not good at sports, ___ I want to do something outdoors.", "but", ["because", "so", "or"]], ["I love my hats ___ they are unique.", "because", ["but", "and", "or"]], ["I like jewelry, ___ bracelets.", "especially", ["because", "but", "so"]], ["Rockman wants an ___ hobby.", "outdoor", ["indoor", "online", "artistic"]], ["Daisylady wants to make things. She is good with her ___.", "hands", ["feet", "ears", "eyes"]], ["Moneymaker makes hats and wants to ___ them.", "sell", ["wear", "win", "read"]], ["A message board is a place to ___ questions and answers.", "post", ["bake", "ride", "fix"]], ["Before you read, ___ for key words.", "scan", ["sing", "bake", "fix"]]],
+   story: { title: "Rob’s new hobby", text: "Rob does not like running. He wants a new hobby outside. He asks on a hobby website. People say, “Try hiking!” and “Buy a bike!” Rob buys a bike. On Saturday he rides to a lake with his friend Lisa. They have lunch. Rob is happy. “This is my new hobby,” he says.",
+     qs: [["What does Rob want?", "A new hobby outside", ["A new job", "A new phone", "A new house"]], ["Where does he ask for ideas?", "On a hobby website", ["At school", "At a club", "At a bank"]], ["What does he buy?", "A bike", ["A tent", "A guitar", "A camera"]], ["Who goes with him on Saturday?", "Lisa", ["Joe", "Sara", "Brad"]]] } }
+]}
+];
+const TOTAL_UNITS = 12;
+
+/* =========================== HELPERS =========================== */
+const $app = document.getElementById("app");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const allLessons = () => UNITS.flatMap(u => u.lessons.map(l => Object.assign({ unit: u.no }, l)));
+const findLesson = id => allLessons().find(l => l.id === id);
+const starsHtml = n => '<span class="stars" aria-label="' + n + ' of 3 stars">' + [1, 2, 3].map(i => i <= n ? "★" : '<span class="off">★</span>').join("") + "</span>";
+const starsFor = pct => pct >= 90 ? 3 : pct >= 65 ? 2 : pct >= 35 ? 1 : 0;
+
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem("ts2game") || "{}"); } catch (e) { progress = {}; }
+function save(key, st) { if ((progress[key] || 0) < st) progress[key] = st; try { localStorage.setItem("ts2game", JSON.stringify(progress)); } catch (e) { /* storage unavailable */ } }
+const lessonStars = id => ["match", "quiz", "listen"].reduce((n, k) => n + (progress[id + ":" + k] || 0), 0);
+
+/* =========================== SPEECH =========================== */
+let voices = [];
+function loadVoices() { if ("speechSynthesis" in window) voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); }
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function pickVoice() {
+  const pref = ["Samantha", "Google US English", "Jenny", "Aria", "Zira", "Karen", "Google UK English Female", "Female"];
+  for (const p of pref) { const v = voices.find(v => v.name.includes(p)); if (v) return v; }
+  return voices.find(v => /en-US/i.test(v.lang)) || voices[0] || null;
+}
+function stopSpeech() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+
+/* =========================== SCREENS =========================== */
+function home() {
+  stopSpeech();
+  const total = allLessons().length * 9;
+  const got = allLessons().reduce((n, l) => n + lessonStars(l.id), 0);
+  let h = '<div class="hero"><h1>Touchstone 2 Game</h1><p>Practice every lesson. Win stars!</p></div>';
+  h += '<div class="top"><h2>Choose a lesson</h2><span class="chip">★ ' + got + " / " + total + "</span></div>";
+  h += '<div class="units">';
+  UNITS.forEach(u => {
+    h += '<section class="unit"><h3><span class="no">' + u.no + "</span>" + esc(u.name) + "</h3><div class=\"lessons\">";
+    u.lessons.forEach(l => { h += '<button class="lbtn c' + l.L + '" data-lesson="' + l.id + '">Lesson ' + l.L + "<small>" + esc(l.title) + "</small>" + starsHtml(Math.ceil(lessonStars(l.id) / 3)) + "</button>"; });
+    h += "</div></section>";
+  });
+  for (let n = UNITS.length + 1; n <= TOTAL_UNITS; n++) h += '<section class="unit locked"><h3><span class="no" style="background:var(--muted)">' + n + "</span>Unit " + n + '</h3><p class="note">Coming soon</p></section>';
+  h += "</div>";
+  h += '<div class="final"><div><b>Final Test</b><div class="note">Matching and 4-option questions from all lessons ready so far.</div></div><button class="btn" id="finalBtn">Start the test</button></div>';
+  h += '<p class="note"><button class="link" id="reset">Reset my stars</button></p>';
+  $app.innerHTML = h;
+  $app.querySelectorAll("[data-lesson]").forEach(b => b.onclick = () => lessonMenu(b.dataset.lesson));
+  document.getElementById("finalBtn").onclick = finalTest;
+  document.getElementById("reset").onclick = () => { progress = {}; try { localStorage.removeItem("ts2game"); } catch (e) { /* ignore */ } home(); };
+  window.scrollTo(0, 0);
+}
+
+function lessonMenu(id) {
+  stopSpeech();
+  const l = findLesson(id);
+  let h = '<div class="top"><button class="btn alt" id="back">← Back</button></div>';
+  h += "<h1>Unit " + l.unit + " · Lesson " + l.L + "</h1><p class=\"sub\">" + esc(l.title) + "</p>";
+  h += '<div class="acts">';
+  [["match", "🔗", "Match it!", "Join the pairs.", "tealT"], ["quiz", "✅", "Quiz", "8 questions. Pick 1 of 4.", "coralT"], ["listen", "🎧", "Listening", "Hear a short story. Answer questions.", "violetT"]].forEach(([k, ic, t, d, c]) => {
+    h += '<button class="act" style="background:var(--' + c + ')" data-act="' + k + '"><span class="ic">' + ic + "</span><b>" + t + '</b><span class="d">' + d + "</span>" + starsHtml(progress[id + ":" + k] || 0) + "</button>";
+  });
+  h += "</div>";
+  $app.innerHTML = h;
+  document.getElementById("back").onclick = home;
+  $app.querySelectorAll("[data-act]").forEach(b => b.onclick = () => { const k = b.dataset.act; if (k === "match") matchGame(id); else if (k === "quiz") quizGame(id); else listenGame(id); });
+  window.scrollTo(0, 0);
+}
+
+function result(opts) { // {title, score, max, key, back, again}
+  const pct = Math.round(opts.score / opts.max * 100); const st = starsFor(pct);
+  if (opts.key) save(opts.key, st);
+  const msg = pct >= 90 ? "Excellent!" : pct >= 65 ? "Good job!" : pct >= 35 ? "Nice try. Practice again!" : "Keep going. You can do it!";
+  $app.innerHTML = '<div class="card res"><h2>' + esc(opts.title) + '</h2><div class="big">' + opts.score + " / " + opts.max + "</div><div>" + pct + "%</div>" + starsHtml(st) + '<p class="q" style="margin-top:12px">' + msg + '</p><div class="row"><button class="btn" id="again">Play again</button><button class="btn alt" id="bk">' + (opts.back === "home" ? "Home" : "Back to lesson") + "</button></div></div>";
+  document.getElementById("again").onclick = opts.again;
+  document.getElementById("bk").onclick = opts.back === "home" ? home : () => lessonMenu(opts.back);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- multiple-choice engine ---------- */
+function runMCQ(items, o) { // items: [q, correct, wrongs]; o: {title, onDone(score), header}
+  let i = 0, score = 0, locked = false;
+  const order = shuffle(items);
+  function show() {
+    const [q, ok, wr] = order[i]; locked = false;
+    const opts = shuffle([ok].concat(wr));
+    let h = (o.header || "") + '<div class="top"><b>' + esc(o.title) + '</b><span class="chip">' + (i + 1) + " / " + order.length + '</span></div><div class="prog"><i style="width:' + (i / order.length * 100) + '%"></i></div>';
+    h += '<div class="card"><div class="q">' + esc(q).replace("___", '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>') + '</div><div class="opts">' + opts.map(t => '<button class="opt" data-v="' + esc(t) + '">' + esc(t) + "</button>").join("") + '</div><div class="fb" aria-live="polite"></div><div class="row" style="justify-content:flex-start"><button class="btn" id="next" hidden>' + (i === order.length - 1 ? "Finish" : "Next →") + "</button></div></div>";
+    $app.innerHTML = h;
+    $app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (locked) return; locked = true;
+      const good = b.dataset.v === ok; if (good) score++;
+      $app.querySelectorAll(".opt").forEach(x => { x.disabled = true; if (x.dataset.v === ok) x.classList.add("ok"); });
+      if (!good) b.classList.add("no");
+      $app.querySelector(".fb").textContent = good ? "Correct! ✓" : "Not quite. The answer is: " + ok;
+      const nx = document.getElementById("next"); nx.hidden = false; nx.focus();
+      nx.onclick = () => { i++; if (i < order.length) show(); else o.onDone(score, order.length); };
+    });
+    window.scrollTo(0, 0);
+  }
+  show();
+}
+
+function quizGame(id) {
+  const l = findLesson(id);
+  runMCQ(l.mcq, { title: "Quiz · Lesson " + l.L, onDone: (s, n) => result({ title: "Quiz finished", score: s, max: n, key: id + ":quiz", back: id, again: () => quizGame(id) }) });
+}
+
+/* ---------- matching engine ---------- */
+function runMatch(pairs, o) { // o: {title, strict, onDone(score,max,mistakes)}
+  const L = shuffle(pairs.map((p, i) => ({ t: p[0], i }))), R = shuffle(pairs.map((p, i) => ({ t: p[1], i })));
+  let sel = null, done = 0, mistakes = 0;
+  const h = (o.header || "") + '<div class="top"><b>' + esc(o.title) + '</b><span class="chip" id="mm">Mistakes: 0</span></div><p class="sub">Tap one on the left, then its partner on the right.</p><div class="mgrid"><div class="mcol" id="cl">' + L.map(x => '<button class="m" data-s="L" data-i="' + x.i + '">' + esc(x.t) + "</button>").join("") + '</div><div class="mcol" id="cr">' + R.map(x => '<button class="m" data-s="R" data-i="' + x.i + '">' + esc(x.t) + "</button>").join("") + "</div></div>";
+  $app.innerHTML = h;
+  const btns = [...$app.querySelectorAll(".m")];
+  btns.forEach(b => b.onclick = () => {
+    if (b.classList.contains("done")) return;
+    if (!sel) { sel = b; b.classList.add("sel"); return; }
+    if (sel === b) { b.classList.remove("sel"); sel = null; return; }
+    if (sel.dataset.s === b.dataset.s) { sel.classList.remove("sel"); sel = b; b.classList.add("sel"); return; }
+    if (sel.dataset.i === b.dataset.i) {
+      sel.classList.remove("sel"); sel.classList.add("done"); b.classList.add("done"); sel.disabled = b.disabled = true; sel = null; done++;
+      if (done === pairs.length) setTimeout(() => o.onDone(Math.max(0, pairs.length - mistakes), pairs.length, mistakes), 500);
+    } else {
+      mistakes++; document.getElementById("mm").textContent = "Mistakes: " + mistakes;
+      const a = sel, c = b; a.classList.remove("sel"); a.classList.add("shake"); c.classList.add("shake"); sel = null;
+      setTimeout(() => { a.classList.remove("shake"); c.classList.remove("shake"); }, 400);
+    }
+  });
+  window.scrollTo(0, 0);
+}
+
+function matchGame(id) {
+  const l = findLesson(id);
+  runMatch(l.match, { title: "Match it! · Lesson " + l.L, onDone: (s, n) => result({ title: "All matched!", score: s, max: n, key: id + ":match", back: id, again: () => matchGame(id) }) });
+}
+
+/* ---------- listening ---------- */
+function listenGame(id) {
+  const l = findLesson(id); let slow = false, playing = false, showText = false;
+  const ok = "speechSynthesis" in window;
+  function draw() {
+    let h = '<div class="top"><button class="btn alt" id="back">← Back</button><span class="chip">Listening</span></div><h2>' + esc(l.story.title) + "</h2>";
+    h += '<div class="card listen"><p class="sub">Listen to the story. You can listen again and again.</p><button class="play' + (playing ? " on" : "") + '" id="play" aria-label="Play the story">' + (playing ? "🔊" : "▶") + '</button><div class="row"><button class="btn alt" id="slow">Speed: ' + (slow ? "Slow" : "Normal") + '</button><button class="btn" id="go">I’m ready for the questions</button></div>';
+    if (!ok) h += '<p class="note">This device has no voice. Ask your teacher to read the story.</p>';
+    h += '<button class="link" id="txt">' + (showText ? "Hide the story" : "Teacher: show the story text") + "</button>" + (showText ? '<p class="note" style="text-align:left">' + esc(l.story.text) + "</p>" : "") + "</div>";
+    $app.innerHTML = h;
+    document.getElementById("back").onclick = () => lessonMenu(id);
+    document.getElementById("play").onclick = play;
+    document.getElementById("slow").onclick = () => { slow = !slow; draw(); };
+    document.getElementById("txt").onclick = () => { showText = !showText; draw(); };
+    document.getElementById("go").onclick = () => { stopSpeech(); questions(); };
+    window.scrollTo(0, 0);
+  }
+  function play() {
+    if (!ok) { showText = true; draw(); return; }
+    stopSpeech(); const u = new SpeechSynthesisUtterance(l.story.text); u.lang = "en-US"; u.rate = slow ? 0.7 : 0.88; u.pitch = 1.05;
+    const v = pickVoice(); if (v) u.voice = v;
+    u.onend = u.onerror = () => { playing = false; const b = document.getElementById("play"); if (b) { b.classList.remove("on"); b.textContent = "▶"; } };
+    playing = true; const b = document.getElementById("play"); b.classList.add("on"); b.textContent = "🔊"; speechSynthesis.speak(u);
+  }
+  function questions() {
+    runMCQ(l.story.qs, { title: "Story questions", header: '<div class="top"><button class="btn alt" id="again2">🎧 Listen again</button></div>', onDone: (s, n) => result({ title: "Listening finished", score: s, max: n, key: id + ":listen", back: id, again: () => listenGame(id) }) });
+    const a = document.getElementById("again2"); if (a) a.onclick = () => { draw(); };
+  }
+  draw();
+}
+
+/* ---------- final test ---------- */
+function finalTest() {
+  stopSpeech();
+  const lessons = allLessons();
+  const rounds = shuffle(lessons).slice(0, Math.min(4, lessons.length)).map(l => shuffle(l.match).slice(0, 5));
+  const pool = shuffle(lessons.flatMap(l => l.mcq));
+  const mcq = pool.slice(0, Math.min(30, pool.length));
+  let totalScore = 0, totalMax = 0, r = 0;
+  const hdr = n => '<div class="top"><span class="chip">Final Test · Part ' + n + "</span></div>";
+  function nextRound() {
+    if (r >= rounds.length) return part2();
+    const pairs = rounds[r];
+    runMatch(pairs, { title: "Part 1 · Matching " + (r + 1) + " / " + rounds.length, header: "", onDone: (s, n) => { totalScore += s; totalMax += n; r++; nextRound(); } });
+  }
+  function part2() {
+    runMCQ(mcq, { title: "Part 2 · Choose the answer", onDone: (s, n) => { totalScore += s; totalMax += n; result({ title: "Final Test finished", score: totalScore, max: totalMax, key: null, back: "home", again: finalTest }); } });
+  }
+  nextRound();
+}
+
+home();
+</script>
+</body>
+</html>
